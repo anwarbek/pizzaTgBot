@@ -16,10 +16,10 @@ export class BotService {
     //commands
     this.bot.setMyCommands([
       {
-        command: this.commands[0], description: "Servislardan foydalanish"
+        command: "commands", description: "Servislardan foydalanish"
       },
       {
-        command: this.commands[1], description: "Bot haqida ma'lumot"
+        command: "info", description: "Bot haqida ma'lumot"
       }
     ])
 
@@ -42,43 +42,103 @@ export class BotService {
     })
 
     this.bot.on("message", (msg) => {
-      const chatId: number = msg.chat.id as number
+      const chatId: number = msg.chat.id
       const message: string = msg.text || ""
 
       //commands
-
-      const commands: string[] = ["/start", "/info", "/commands"]
-
       if (msg.text === "/info") {
         this.bot.sendMessage(chatId, "Bu bot pizza buyurtma berish uchun")
       }
 
 
-      if (msg.text === "/connadns") {
+      if (msg.text === "/commands") {
         this.bot.sendMessage(chatId, "Qo'shimcha malumotlar", {
           reply_markup: {
             keyboard: [
               [
-                { text: "photo" }
+                { text: "photo" },
+                { text: "payment" },
               ],
               [
                 { text: "contact", request_contact: true },
-                { text: "location", request_location: true }
+                { text: "location", request_location: true },
               ]
-            ]
+            ],
+            resize_keyboard: true
           }
         })
       }
+
+
+      const commands: string[] = ["/start", "/info", "/commands"]
+
+
+      //payment
+      if (msg.text === "payment") {
+        this.bot.sendInvoice(chatId,
+          "buyurtma uchun to'lov",
+          "to'lovni amalga oshirish",
+          "unique_words",
+          "371317599:TEST:1762349164162",
+          "UZS",
+          [
+            {
+              label: "pizza narxi",
+              amount: 50000000
+            }
+          ],
+          {
+            need_email: true,
+            need_phone_number: true,
+            need_shipping_address: true,
+            photo_url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyFP7BPsar5nVHeSGH877DelOrpCczE_C-6g&s",
+            photo_height: 400,
+            photo_width: 600
+          }
+        )
+      }
+
+
+      //photo
+      if (msg.text === "photo") {
+        this.bot.sendPhoto(chatId, "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU8tb5CKopGr8g1NuIW57pLTTnis1hDcnc3Q&s",
+          {
+            has_spoiler: true,
+            parse_mode: "HTML",
+            caption: "<b>Pizza</b>",
+            reply_markup: {
+              inline_keyboard: [
+                [
+                  { text: "sotib olish", callback_data: "tree" }
+                ]
+              ]
+            }
+          }
+        )
+      }
+
+
+
 
       //Ustozga Murojat
       if (chatId !== this.teacherId && (!commands.includes(message)))
 
 
-        if (chatId !== this.teacherId && message !== "/start") {
-          this.bot.sendMessage(this.teacherId,
-            `chatId: ${chatId}:, ismi: ${msg.from?.first_name}dan: \n\n ${message}`)
-          this.bot.sendMessage(chatId, "Murojat yetkazildi")
+        //contact
+        if (msg.contact) {
+          this.bot.sendContact(this.teacherId, msg.contact.phone_number, msg.contact.first_name)
         }
+
+      //location
+      if (msg.location) {
+        this.bot.sendLocation(this.teacherId, msg.location.latitude, msg.location.longitude)
+      }
+
+      if (chatId !== this.teacherId && message !== "/start") {
+        this.bot.sendMessage(this.teacherId,
+          `chatId: ${chatId}:, ismi: ${msg.from?.first_name}dan: \n\n ${message}`)
+        this.bot.sendMessage(chatId, "Murojat yetkazildi")
+      }
 
 
 
