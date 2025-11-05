@@ -45,13 +45,44 @@ export class BotService {
       const chatId: number = msg.chat.id as number
       const message: string = msg.text || ""
 
-      if (chatId !== this.teacherId && message !== "/start") {
-        this.bot.sendMessage(this.teacherId,
-          `chatId: ${chatId}:, ismi: ${msg.from?.first_name}dan: \n\n ${message}`)
-        this.bot.sendMessage(chatId, "Murojat yetkazildi")
+      //commands
+
+      const commands: string[] = ["/start", "/info", "/commands"]
+
+      if (msg.text === "/info") {
+        this.bot.sendMessage(chatId, "Bu bot pizza buyurtma berish uchun")
       }
 
-      //studentga murojat
+
+      if (msg.text === "/connadns") {
+        this.bot.sendMessage(chatId, "Qo'shimcha malumotlar", {
+          reply_markup: {
+            keyboard: [
+              [
+                { text: "photo" }
+              ],
+              [
+                { text: "contact", request_contact: true },
+                { text: "location", request_location: true }
+              ]
+            ]
+          }
+        })
+      }
+
+      //Ustozga Murojat
+      if (chatId !== this.teacherId && (!commands.includes(message)))
+
+
+        if (chatId !== this.teacherId && message !== "/start") {
+          this.bot.sendMessage(this.teacherId,
+            `chatId: ${chatId}:, ismi: ${msg.from?.first_name}dan: \n\n ${message}`)
+          this.bot.sendMessage(chatId, "Murojat yetkazildi")
+        }
+
+
+
+      //Studentga murojat
       if (chatId === this.teacherId && message !== "/start" && msg.reply_to_message) {
         const reply_message: string = msg.reply_to_message.text || ""
         const studentId = reply_message.split(":")[1].trim()
